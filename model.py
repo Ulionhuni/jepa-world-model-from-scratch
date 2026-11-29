@@ -13,9 +13,8 @@ def init_env_state(room_size: int = 8, seed: int | None = None) -> torch.Tensor:
     # TODO: Initialize a random agent position state inside a square 2D room...
     if room_size < 1: 
         raise ValueError(f"room_size must be >= 1, got {room_size}")
-
-    generator = None
-    if seed is not None:
+    
+    if seed is not None: 
         generator = torch.Generator()
         generator.manual_seed(seed)
     
