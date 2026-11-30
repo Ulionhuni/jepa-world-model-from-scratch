@@ -31,7 +31,6 @@ _ACTION_DELTAS = torch.tensor([
     ])
     
 def apply_action(state: torch.Tensor, action: int, room_size: int = 8) -> torch.Tensor:
-    # TODO: Apply a discrete action to the agent state with wall clamping.
     action = int(action)
     if action not in (0, 1, 2, 3):
         raise ValueError(f"action must be in {{0, 1, 2, 3}}, got {action}")
