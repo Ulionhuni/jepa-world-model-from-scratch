@@ -22,8 +22,25 @@ def init_env_state(room_size: int = 8, seed: int | None = None) -> torch.Tensor:
     pos = torch.randint(0, room_size, (2,), generator=generator)
     return pos.to(torch.float32)
 
-# Step 2 - apply_action (not yet solved)
-# TODO: implement
+# Step 2 - apply_action
+_ACTION_DELTAS = torch.tensor([
+        [ 0.0, -1.0], # 0: up
+        [ 0.0,  1.0], # 1: down
+        [-1.0,  0.0], # 2: left
+        [ 1.0,  0.0]  # 3: right
+    ])
+    
+def apply_action(state: torch.Tensor, action: int, room_size: int = 8) -> torch.Tensor:
+    # TODO: Apply a discrete action to the agent state with wall clamping.
+    action = int(action)
+    if action not in (0, 1, 2, 3):
+        raise ValueError(f"action must be in {{0, 1, 2, 3}}, got {action}")
+    if room_size <  1:
+        raise ValueError(f"room_size must be >= 1, got {room_size}")
+    
+    delta = _ACTION_DELTAS[action].to(dtype=state.dtype, device=state.device)
+    next_state = state + delta
+    return next_state.clamp(0, room_size - 1)
 
 # Step 3 - render_observation (not yet solved)
 # TODO: implement
