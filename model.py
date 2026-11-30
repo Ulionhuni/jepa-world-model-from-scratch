@@ -56,8 +56,31 @@ def apply_action(state: torch.Tensor, action: int, room_size: int = 8) -> torch.
 # Step 7 - build_transition_dataset (not yet solved)
 # TODO: implement
 
-# Step 8 - init_encoder_params (not yet solved)
-# TODO: implement
+# Step 8 - init_encoder_params
+def init_encoder_params(obs_channels: int = 1, room_size: int = 8, latent_dim: int = 32, seed: int = 0) -> dict:
+    # Initialize parameters of a small CNN encoder that maps pixel observations to latent embeddings.
+    torch.manual_seed(seed)
+
+    c1, c2, k = 16, 32, 3
+
+    # Spatial size after each conv: out = floor((n + 2p - k) / s) + 1
+    h1 = (room_size + 2 - k) + 1 # = room_size 
+    h2 = (h1 + 2 - k) // 2 + 1 # = ceil(room_size / 2)
+    flat_dim = c2 * h2 * h2
+
+    def weight(*shape):
+        return (0.1 * torch.randn(*shape)).requires_grad_()
+    def bias(n):
+        return torch.zeros(n, requires_grad=True)
+
+    return {
+        "conv1_w": weight(c1, obs_channels, k, k), # (out, in, kH, kW)
+        "conv1_b": bias(c1), 
+        "conv2_w": weight(c2, c1, k, k),
+        "conv2_b": bias(c2),
+        "fc_w":    weight(latent_dim, flat_dim), # (out, in) 
+        "fc_b":    bias(latent_dim) 
+    }
 
 # Step 9 - encoder_forward (not yet solved)
 # TODO: implement
