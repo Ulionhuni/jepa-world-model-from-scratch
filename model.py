@@ -93,8 +93,10 @@ def encoder_forward(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
     x = x.flatten(start_dim=1)
     return F.linear(x, p["fc_w"], p["fc_b"])
 
-# Step 10 - init_target_encoder (not yet solved)
-# TODO: implement
+# Step 10 - init_target_encoder
+def init_target_encoder(encoder_params: dict) -> dict:
+    # Create the EMA target encoder by deep-copying the online encoder params.
+    return {name: t.detach().clone() for name, t in encoder_params.items()}
 
 # Step 11 - ema_update (not yet solved)
 # TODO: implement
