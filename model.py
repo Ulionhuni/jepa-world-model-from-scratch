@@ -112,8 +112,12 @@ def ema_update(target_params: dict, encoder_params: dict, tau: float = 0.99) -> 
             for k in target_params
         }
 
-# Step 12 - encode_batch (not yet solved)
-# TODO: implement
+# Step 12 - encode_batch
+def encode_batch(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
+    """(B, C, H, W) observations -> (B, latent_dim) embeddings via the shared encoder."""
+    if obs.dim() != 4:
+        raise ValueError(f"obs must have shape (B, C, H, W), got {tuple(obs.shape)}")
+    return encoder_forward(obs, encoder_params)
 
 # Step 13 - init_predictor_params (not yet solved)
 # TODO: implement
