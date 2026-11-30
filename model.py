@@ -98,8 +98,19 @@ def init_target_encoder(encoder_params: dict) -> dict:
     # Create the EMA target encoder by deep-copying the online encoder params.
     return {name: t.detach().clone() for name, t in encoder_params.items()}
 
-# Step 11 - ema_update (not yet solved)
-# TODO: implement
+# Step 11 - ema_update
+def ema_update(target_params: dict, encoder_params: dict, tau: float = 0.99) -> dict:
+    # Refresh target encoder params via EMA of the online encoder.
+    if not 0.0 <= tau <= 1.0:
+        raise ValueError(f"tau must be in [0, 1], got {tau}")
+    if target_params.keys() != encoder_params.keys():
+        raise ValueError(f"key mismatch: {set(target_params) ^ set(encoder_params)}")
+    
+    with torch.no_grad():
+        return {
+            k: tau * target_params[k] + (1.0 - tau) * encoder_params[k]
+            for k in target_params
+        }
 
 # Step 12 - encode_batch (not yet solved)
 # TODO: implement
