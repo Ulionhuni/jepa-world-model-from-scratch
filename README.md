@@ -18,7 +18,7 @@ python scaffold.py
 - [ ] **6.** collect_random_transitions
 - [ ] **7.** build_transition_dataset
 - [x] **8.** init_encoder_params
-- [ ] **9.** encoder_forward
+- [x] **9.** encoder_forward
 - [ ] **10.** init_target_encoder
 - [ ] **11.** ema_update
 - [ ] **12.** encode_batch
