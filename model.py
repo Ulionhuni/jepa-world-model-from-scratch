@@ -158,8 +158,11 @@ def prediction_loss(predicted: torch.Tensor, target: torch.Tensor) -> torch.Tens
     # Compute the JEPA prediction loss as mean squared error...
     return F.mse_loss(predicted, target.detach(), reduction="mean")
 
-# Step 18 - variance_loss (not yet solved)
-# TODO: implement
+# Step 18 - variance_loss
+def variance_loss(embeddings: torch.Tensor, gamma: float = 1.0, eps: float = 1e-4) -> torch.Tensor:
+    # Compute VICReg variance hinge loss encouraging each dim std >= gamma.
+    std = torch.sqrt(embeddings.var(dim=0, unbiased=True) + eps) # (D, )
+    return F.relu(gamma - std).mean()
 
 # Step 19 - covariance_loss (not yet solved)
 # TODO: implement
