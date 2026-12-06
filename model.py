@@ -139,8 +139,14 @@ def embed_action(actions: torch.Tensor, predictor_params: dict) -> torch.Tensor:
     W = predictor_params["action_embed_w"] # (action_dim, embed_dim)
     return W[actions] # (B, embed_dim)
 
-# Step 15 - predictor_forward (not yet solved)
-# TODO: implement
+# Step 15 - predictor_forward
+def predictor_forward(embeddings: torch.Tensor, actions: torch.Tensor, predictor_params: dict) -> torch.Tensor:
+    # Implement predictor_forward, the forward pass of the action-conditioned dynamics predictor.
+    p = predictor_params 
+    a = embed_action(actions, p) # (B, latent_dim)
+    x = torch.cat([embeddings, a], dim=-1) # (B, 2*latent_dim)
+    h = F.relu(F.linear(x, p["fc1_w"], p["fc1_b"])) # (B, hidden_dim)
+    return F.linear(h, p["fc2_w"], p["fc2_b"]) # (B, latent_dim)
 
 # Step 16 - predict_next_embedding (not yet solved)
 # TODO: implement
