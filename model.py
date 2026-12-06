@@ -148,8 +148,10 @@ def predictor_forward(embeddings: torch.Tensor, actions: torch.Tensor, predictor
     h = F.relu(F.linear(x, p["fc1_w"], p["fc1_b"])) # (B, hidden_dim)
     return F.linear(h, p["fc2_w"], p["fc2_b"]) # (B, latent_dim)
 
-# Step 16 - predict_next_embedding (not yet solved)
-# TODO: implement
+# Step 16 - predict_next_embedding
+def predict_next_embedding(embeddings: torch.Tensor, actions: torch.Tensor, predictor_params: dict) -> torch.Tensor:
+    # Predict the next latent embedding given current embeddings and actions...
+    return predictor_forward(embeddings, actions.long(), predictor_params)
 
 # Step 17 - prediction_loss (not yet solved)
 # TODO: implement
