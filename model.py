@@ -10,15 +10,14 @@ import numpy as np
 import torch
 
 def init_env_state(room_size: int = 8, seed: int | None = None) -> torch.Tensor:
-    # TODO: Initialize a random agent position state inside a square 2D room...
-    if room_size < 1: 
+    # TODO: Initialize a random agent position state inside a square 2D room
+    if room_size < 1:
         raise ValueError(f"room_size must be >= 1, got {room_size}")
-    
-    if seed is not None: 
+    if seed is not None:
         generator = torch.Generator()
         generator.manual_seed(seed)
-    
-    # randint's upper bound is exclusive, so this samples from [0, room_size - 1]
+    else:
+        generator = torch.default_generator     # the global CPU RNG, never None
     pos = torch.randint(0, room_size, (2,), generator=generator)
     return pos.to(torch.float32)
 
@@ -49,8 +48,12 @@ def render_observation(state: torch.Tensor, room_size: int = 8) -> torch.Tensor:
     obs[0, y, x] = 1.0
     return obs
 
-# Step 4 - env_reset (not yet solved)
-# TODO: implement
+# Step 4 - env_reset
+def env_reset(room_size: int = 8, seed: int | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+    # Reset the environment by sampling a new state and its observation.
+    state = init_env_state(room_size=room_size, seed=seed).float()
+    observation = render_observation(state, room_size=room_size)
+    return state, observation
 
 # Step 5 - env_step (not yet solved)
 # TODO: implement
