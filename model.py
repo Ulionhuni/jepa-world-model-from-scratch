@@ -62,8 +62,41 @@ def env_step(state: torch.Tensor, action: int, room_size: int = 8) -> tuple[torc
     next_observation = render_observation(next_state, room_size=room_size)
     return next_state, next_observation
 
-# Step 6 - collect_random_transitions (not yet solved)
-# TODO: implement
+# Step 6 - collect_random_transitions
+def collect_random_transitions(num_transitions: int, room_size: int = 8, seed: int = 0) -> dict:
+    # collect a dataset of (obs, action, next_obs, state, next_state) transitions...
+    if num_transitions < 0:
+        raise ValueError(f"num_transitions must be >= 0, got {num_transitions}")
+    N, H, W = num_transitions, room_size, room_size
+    gen = torch.Generator().manual_seed(seed)
+
+    observations = torch.zeros(N, 1, H, W, dtype=torch.float32)
+    actions = torch.zeros(N, dtype=torch.long)
+    next_observations = torch.zeros(N, 1, H, W, dtype=torch.float32)
+    states = torch.zeros(N, 2, dtype=torch.float32)
+    next_states = torch.zeros(N, 2, dtype=torch.float32)
+
+    state, obs = env_reset(room_size=room_size, seed=seed)[:2]
+
+    for i in range(N):
+        action = int(torch.randint(0, 4, (1,), generator=gen))
+        next_state, next_obs = env_step(state, action, room_size=room_size)[:2]
+
+        observations[i] = torch.as_tensor(obs, dtype=torch.float32).reshape(1, H, W)
+        actions[i] = action
+        next_observations[i] = torch.as_tensor(next_obs, dtype=torch.float32).reshape(1, H, W)
+        states[i] = torch.as_tensor(state, dtype=torch.float32).reshape(2)
+        next_states[i] = torch.as_tensor(next_state, dtype=torch.float32).reshape(2)
+
+        state, obs = next_state, next_obs   # continue the random walk
+
+    return {
+        "observations": observations,           # (N, 1, H, W)
+        "actions": actions,                     # (N,)
+        "next_observations": next_observations, # (N, 1, H, W)
+        "states": states,                       # (N, 2)
+        "next_states": next_states,             # (N, 2)
+    }
 
 # Step 7 - build_transition_dataset
 def build_transition_dataset(num_transitions: int = 512, room_size: int = 8, seed: int = 0) -> dict:
