@@ -41,8 +41,13 @@ def apply_action(state: torch.Tensor, action: int, room_size: int = 8) -> torch.
     next_state = state + delta
     return next_state.clamp(0, room_size - 1)
 
-# Step 3 - render_observation (not yet solved)
-# TODO: implement
+# Step 3 - render_observation
+def render_observation(state: torch.Tensor, room_size: int = 8) -> torch.Tensor:
+    # Render a (1, room_size, room_size) float32 obs with agent pixel 1.0...
+    x, y =  int(state[0]), int(state[1]) 
+    obs = torch.zeros(1, room_size, room_size, dtype=torch.float32, device=state.device)
+    obs[0, y, x] = 1.0
+    return obs
 
 # Step 4 - env_reset (not yet solved)
 # TODO: implement
@@ -53,8 +58,12 @@ def apply_action(state: torch.Tensor, action: int, room_size: int = 8) -> torch.
 # Step 6 - collect_random_transitions (not yet solved)
 # TODO: implement
 
-# Step 7 - build_transition_dataset (not yet solved)
-# TODO: implement
+# Step 7 - build_transition_dataset
+def build_transition_dataset(num_transitions: int = 512, room_size: int = 8, seed: int = 0) -> dict:
+    # Build a JEPA training-ready transition dataset by collecting random transitions...
+    data = collect_random_transitions(num_transitions, room_size=room_size, seed=seed)
+    keys = ("observations", "actions", "next_observations", "states", "next_states")
+    return {k: data[k] for k in keys}
 
 # Step 8 - init_encoder_params
 def init_encoder_params(obs_channels: int = 1, room_size: int = 8, latent_dim: int = 32, seed: int = 0) -> dict:
@@ -231,8 +240,33 @@ def jepa_training_step(batch: dict, encoder_params: dict, target_params: dict, p
 
     return new_encoder, new_target, new_predictor, loss_value, collapse_value
 
-# Step 24 - train_jepa (not yet solved)
-# TODO: implement
+# Step 24 - train_jepa
+def train_jepa(dataset: dict, encoder_params: dict, target_params: dict, predictor_params: dict, num_steps: int = 50, batch_size: int = 32, lr: float = 1e-3, tau: float = 0.99, seed: int = 0) -> tuple[dict, dict, dict, list]:
+    # Train JEPA for num_steps with collapse monitoring, return params + history
+    obs = dataset["observations"]
+    actions = dataset["actions"]
+    next_obs = dataset["next_observations"]
+    N = obs.shape[0]
+    assert actions.shape[0] == N and next_obs.shape[0] == N, "dataset fields must have the same length"
+    assert batch_size >= 2, "VICReg statistics need at least 2 samples per batch"
+
+    gen = torch.Generator().manual_seed(seed)   
+    history = []
+
+    for _ in range(num_steps):
+        idx = torch.randint(0, N, (batch_size,), generator=gen).to(obs.device)
+        batch = {
+            "observations": obs[idx],
+            "actions": actions[idx],
+            "next_observations": next_obs[idx],
+        }
+
+        encoder_params, target_params, predictor_params, loss_value, collapse_value = \
+            jepa_training_step(batch, encoder_params, target_params, predictor_params, lr=lr, tau=tau)
+
+        history.append({"loss": loss_value, "collapse": collapse_value})
+
+    return encoder_params, target_params, predictor_params, history
 
 # Step 25 - rollout_latent_dynamics (not yet solved)
 # TODO: implement

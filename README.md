@@ -12,11 +12,11 @@ python scaffold.py
 
 - [x] **1.** init_env_state
 - [x] **2.** apply_action
-- [ ] **3.** render_observation
+- [x] **3.** render_observation
 - [ ] **4.** env_reset
 - [ ] **5.** env_step
 - [ ] **6.** collect_random_transitions
-- [ ] **7.** build_transition_dataset
+- [x] **7.** build_transition_dataset
 - [x] **8.** init_encoder_params
 - [x] **9.** encoder_forward
 - [x] **10.** init_target_encoder
@@ -33,7 +33,7 @@ python scaffold.py
 - [x] **21.** jepa_loss
 - [x] **22.** collapse_metric
 - [x] **23.** jepa_training_step
-- [ ] **24.** train_jepa
+- [x] **24.** train_jepa
 - [ ] **25.** rollout_latent_dynamics
 - [ ] **26.** multi_step_prediction_error
 - [ ] **27.** init_linear_probe
