@@ -173,8 +173,11 @@ def covariance_loss(embeddings: torch.Tensor) -> torch.Tensor:
     off_diag_sq = cov.pow(2).sum() - torch.diagonal(cov).pow(2).sum()
     return off_diag_sq / D
 
-# Step 20 - vicreg_regularizer (not yet solved)
-# TODO: implement
+# Step 20 - vicreg_regularizer
+def vicreg_regularizer(embeddings: torch.Tensor, var_weight: float = 1.0, cov_weight: float = 0.04, gamma: float = 1.0) -> torch.Tensor:
+    # Combine variance and covariance terms into the VICReg regularizer...
+    return (var_weight * variance_loss(embeddings, gamma=gamma) +
+            cov_weight * covariance_loss(embeddings))
 
 # Step 21 - jepa_loss (not yet solved)
 # TODO: implement
