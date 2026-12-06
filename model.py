@@ -119,8 +119,19 @@ def encode_batch(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
         raise ValueError(f"obs must have shape (B, C, H, W), got {tuple(obs.shape)}")
     return encoder_forward(obs, encoder_params)
 
-# Step 13 - init_predictor_params (not yet solved)
-# TODO: implement
+# Step 13 - init_predictor_params
+def init_predictor_params(latent_dim: int = 32, action_dim: int = 4, hidden_dim: int = 64, seed: int = 0) -> dict:
+    # Initialize and return a dict of MLP predictor parameters.
+    torch.manual_seed(seed)
+    w = lambda *s: (torch.randn(*s) * 0.02).requires_grad_(True)
+    b = lambda n: torch.zeros(n, requires_grad = True)
+    return {
+        "action_embed_w": w(action_dim, latent_dim), 
+        "fc1_w": w(hidden_dim, 2 * latent_dim), 
+        "fc1_b": b(hidden_dim),
+        "fc2_w": w(latent_dim, hidden_dim),
+        "fc2_b": b(latent_dim)
+    }
 
 # Step 14 - embed_action (not yet solved)
 # TODO: implement
